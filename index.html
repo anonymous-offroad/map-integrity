@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Vulnerable Voxel Prediction and Monitoring for Semantic Map Integrity under Camera–LiDAR Misalignment</title>
-<meta name="description" content="Anonymous project page: a training-free, label-free map-integrity monitor that detects camera–LiDAR misalignment damage from the semantic map itself.">
+<title>Semantic Map Integrity Monitoring under Camera–LiDAR Misalignment via Vulnerable Voxel Prediction</title>
+<meta name="description" content="Anonymous project page: a training-free, label-free map-integrity monitor that reads the semantic map at the 1% of voxels where camera–LiDAR misalignment damage concentrates, decides when to check the calibration, and holds the most vulnerable updates until then.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,7 +15,10 @@
     --ink:#1a1a1a;
     --body:#3d4248;
     --dim:#6b7078;
+    --faint:#a8adb2;
     --rule:#e2e4e0;
+    --rule-soft:#eef0ec;
+    --tint:#f7f8f6;
     --plate:#ffffff;
     --accent:#1f3fa8;        /* title + section headings */
     --monitored:#d10fc8;     /* Top-1% monitored set (magenta in figures) */
@@ -66,8 +69,43 @@
     text-align:center;color:var(--accent);font-weight:600;
     font-size:1.5rem;line-height:1.25;margin:0 0 1.4rem;
   }
+  h3{
+    color:var(--ink);font-weight:600;font-size:1.12rem;line-height:1.35;
+    margin:0 0 .55rem;
+  }
   p{margin:0 0 1rem}
   .prose p:last-child{margin-bottom:0}
+  .block{margin-top:3rem}
+  .block:first-of-type{margin-top:0}
+  .lead{margin:0}
+
+  /* ---------- at a glance ---------- */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    margin:2.2rem 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  }
+  .stat{padding:1.1rem 1rem 1.15rem;text-align:center}
+  .stat + .stat{border-left:1px solid var(--rule-soft)}
+  .stat .num{
+    display:block;font-size:1.85rem;font-weight:600;line-height:1.15;color:var(--ink);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  }
+  .stat .lbl{display:block;margin-top:.35rem;font-family:var(--cond);font-size:.88rem;line-height:1.4;color:var(--dim)}
+
+  /* ---------- method steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.7rem 0 0}
+  .step{border:1px solid var(--rule);border-radius:4px;padding:1rem 1.1rem 1.05rem}
+  .step h3{display:flex;align-items:center;gap:.55rem;margin:0}
+  .badge{
+    flex:none;width:1.45rem;height:1.45rem;border-radius:50%;background:#1a1a1a;color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:600;
+  }
+  .when{display:block;font-family:var(--cond);font-size:.86rem;color:var(--dim);margin:.15rem 0 .6rem 2rem}
+  .step p{font-size:.95rem;line-height:1.55;margin:0}
+  .eq{font-family:var(--cond);color:var(--ink);white-space:nowrap}
+  .bar{text-decoration:overline}
+  .mag{color:var(--monitored);font-weight:600}
+  .org{color:#c46d06;font-weight:600}
 
   /* ---------- figures ---------- */
   figure{margin:1.7rem 0 0}
@@ -94,31 +132,44 @@
   .video-wrap video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:2px;background:#0e1013}
 
   /* ---------- tables ---------- */
-  .scroller{overflow-x:auto;margin:1.7rem 0 0;border:1px solid var(--rule);border-radius:4px}
-  table{border-collapse:collapse;width:100%;font-family:var(--cond);font-size:.92rem;font-variant-numeric:tabular-nums}
-  caption{
-    caption-side:top;text-align:left;font-family:var(--cond);font-size:.88rem;line-height:1.5;
+  figure.tbl{margin:1.2rem 0 0;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  figure.tbl .tcap{
+    margin:0;max-width:none;text-align:left;font-family:var(--cond);font-size:.88rem;line-height:1.5;
     color:var(--dim);padding:.75rem .9rem;border-bottom:1px solid var(--rule);
   }
-  caption b{color:var(--ink);font-weight:600}
-  th,td{padding:.42rem .75rem;text-align:right;white-space:nowrap;border-bottom:1px solid #eef0ec}
+  .scroller{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-family:var(--cond);font-size:.92rem;font-variant-numeric:tabular-nums}
+  th,td{padding:.42rem .75rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule-soft)}
   th:first-child,td:first-child{text-align:left}
-  thead th{color:var(--ink);font-weight:600;background:#f7f8f6;border-bottom:1px solid var(--rule)}
+  thead th{color:var(--ink);font-weight:600;background:var(--tint);border-bottom:1px solid var(--rule)}
   tbody tr:last-child td{border-bottom:0}
-  td.ds{color:var(--ink);font-weight:500;vertical-align:top;border-right:1px solid #eef0ec;background:var(--bg)!important;text-align:left}
+  td.ds{color:var(--ink);font-weight:500;vertical-align:top;border-right:1px solid var(--rule-soft);background:var(--bg)!important;text-align:left}
   td.name,th.name{text-align:left}
+  td.span{text-align:center}
   tr.grp-end td{border-bottom:1px solid var(--rule)}
-  tr.sub td{background:#f7f8f6;color:var(--ink);font-style:italic;text-align:left}
+  tr.sub td{background:var(--tint);color:var(--ink);font-style:italic;text-align:left}
   tr.ours td{background:#fdf0fc}
   tr.ours td.name{box-shadow:inset 3px 0 0 var(--monitored);font-weight:600;color:var(--ink)}
+  tr.aux td{color:var(--dim)}
+  tr.aux td.name{font-style:italic}
   .best{font-weight:600;color:var(--ink)}
-  table.redrive th,table.redrive td{text-align:center}
-  table.redrive th:first-child,table.redrive td:first-child{text-align:left}
-  table.redrive th.grp{border-left:1px solid #eef0ec;border-bottom:1px solid #eef0ec}
-  table.redrive .sep{border-left:1px solid #eef0ec}
+  .gray{color:var(--faint)}
+  table.center th,table.center td{text-align:center}
+  table.center th:first-child,table.center td:first-child,
+  table.center td.name,table.center th.name,table.center td.ds{text-align:left}
+  table.redrive th.grp{border-left:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+  table.redrive .sep{border-left:1px solid var(--rule-soft)}
   .ok{color:var(--monitored);font-weight:600}
-  .miss{color:#a8adb2}
-  .tnote{font-family:var(--cond);font-size:.85rem;color:var(--dim);margin:.7rem auto 0;max-width:var(--prose)}
+  .miss{color:var(--faint)}
+  .tnote{font-family:var(--cond);font-size:.85rem;line-height:1.5;color:var(--dim);margin:.7rem auto 0;max-width:var(--prose)}
+
+  /* ---------- findings ---------- */
+  .findings{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.2rem 0 0}
+  .finding{border:1px solid var(--rule);border-radius:4px;padding:1rem 1.1rem 1.05rem}
+  .finding h3{font-size:1.02rem;margin:0 0 .4rem}
+  .finding p{font-size:.95rem;line-height:1.55;margin:0}
+  .limits{margin-top:1.6rem}
+  .limits p{font-size:.95rem;line-height:1.55}
 
   /* ---------- code / bibtex ---------- */
   pre{
@@ -134,9 +185,17 @@
   }
   footer p{margin:0 0 .5rem}
 
+  @media (max-width:860px){
+    .steps{grid-template-columns:1fr}
+    .findings{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:nth-child(3){border-left:0}
+    .stat:nth-child(n+3){border-top:1px solid var(--rule-soft)}
+  }
   @media (max-width:640px){
     body{font-size:16px}
     header{padding-top:2.5rem}
+    .stat .num{font-size:1.55rem}
   }
   @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
   [id]{scroll-margin-top:1.5rem}
@@ -146,7 +205,7 @@
 
 <header>
   <div class="page">
-    <h1>Vulnerable Voxel Prediction and Monitoring for Semantic Map Integrity under Camera–LiDAR Misalignment</h1>
+    <h1>Semantic Map Integrity Monitoring under Camera–LiDAR Misalignment via Vulnerable Voxel Prediction</h1>
     <p class="byline">Anonymous Submission</p>
     <p class="review-note">Paper under double-anonymous review</p>
     <p class="links">
@@ -157,8 +216,8 @@
     </p>
 
     <figure style="margin-top:0">
-      <div class="plate"><img src="assets/fig1_teaser.png" alt="Left: a calibrated and a mis-calibrated camera–LiDAR projection and the resulting semantic maps, with label errors circled in red. Right: the three-stage monitor — PME ranking once per route, a map-entropy gate that alarms on every repeat, and a calibration check that holds writes of the Top-20% PME voxels."></div>
-      <figcaption><b>Map-integrity monitor for a repeated route.</b> (a) Miscalibration corrupts the accumulated map (red circles). (b) PME fixes the monitored set (Top-1%) once per route (1), a gate on its map entropy raises an alarm (2), and the robot then checks the calibration or synchronization and holds the writes of the protected set (Top-20%) until the check (3).</figcaption>
+      <div class="plate"><img src="assets/fig1_teaser.png" alt="Left: a calibrated and a mis-calibrated camera–LiDAR projection and the resulting semantic maps, with label errors circled in red. Right: the three-stage monitor — PME ranking once per route, a map-entropy gate that alarms while OCAMO and the global map stay flat, and a calibration check that holds updates to the Top-20% PME voxels, avoiding 53–60% of the corruption."></div>
+      <figcaption><b>Problem and approach.</b> (a) A small camera–LiDAR misalignment introduces undetected label errors into the accumulated map (red circles). (b) A map-integrity monitor for a repeated route: PME selects the monitored set (Top-1%, magenta) once per route (1). A gate on its map entropy raises an alarm while a calibration monitor (OCAMO) and the global map stay flat (2), and the robot then checks the calibration or synchronization and holds updates to the protected set (Top-20%, orange) until the check (3).</figcaption>
       <div class="key">
         <span><i class="swatch mon"></i>Monitored set (Top-1% PME)</span>
         <span><i class="swatch pro"></i>Protected set (Top-20% PME)</span>
@@ -174,7 +233,14 @@
   <div class="page">
     <h2>Abstract</h2>
     <div class="prose">
-      <p>Camera–LiDAR semantic mapping writes every label through the extrinsic calibration, so drift or a time offset silently corrupts the map. Online calibrators and calibration monitors judge only the sensor pair, not the map, and a constant-extrinsic calibrator cannot remove a time offset. We observe that misalignment concentrates label errors in a few voxels whose projections cross label changes, which map-wide statistics dilute. For robots that repeat a route, such as patrol and inspection robots, we turn this observation into a training-free monitor that supervises rather than replaces calibration. A projection-marginalized entropy ranks vulnerable voxels from one clean pass of the route. A label-free gate on the map entropy of a small monitored set decides when to check the calibration, and the mapper holds the updates of a wider protected set until then. On urban and off-road data, including next-day re-drives, the gate detects 91% of the runs that lose over 5% mIoU, including runs a calibration monitor deems valid, almost never alarms without an offset, and flags a real image–scan pairing fault (a 137&nbsp;ms time offset). Holding the protected set avoids 53–60% of the corruption.</p>
+      <p>Camera–LiDAR semantic mappers associate image labels with 3D points through the extrinsic calibration, so drift or a time offset introduces label errors that must be detected without ground truth. Calibration monitors assess sensor alignment, not map integrity, and may report valid calibration on a degraded map. Calibrators cannot remove a time offset. We observe that misalignment concentrates label errors in a few voxels where geometric and semantic sensitivity are both high, which global statistics obscure, and that these voxels can be identified before misalignment. For robots on repeated routes, we propose a training-free map-integrity monitor that supervises, rather than replaces, calibration. A projection-marginalized entropy ranks voxel vulnerability from one clean pass, an entropy gate on the top 1% triggers a calibration check, and the mapper holds updates to the top 20% until then. On urban and off-road data with next-day re-drives, the gate detects 91% of runs whose mIoU degrades by over 5%, including runs a calibration monitor classifies as valid, rarely raises false alarms, and detects a real image–scan pairing fault. Holding the top 20% reduces corruption by 53–60%.</p>
+    </div>
+
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><span class="num">91%</span><span class="lbl">of runs above a 5% mIoU-loss alert limit detected (52/57)</span></div>
+      <div class="stat" role="listitem"><span class="num">0/14</span><span class="lbl">alarms on offset-free replays</span></div>
+      <div class="stat" role="listitem"><span class="num">1/123</span><span class="lbl">alarms on offset-free checks of three next-day re-drives</span></div>
+      <div class="stat" role="listitem"><span class="num">53–60%</span><span class="lbl">of the corruption avoided by holding the Top-20% until the check</span></div>
     </div>
   </div>
 </section>
@@ -188,18 +254,39 @@
         Your browser cannot play this video. <a href="assets/demo.mp4">Download the MP4</a>.
       </video>
     </div>
-    <figcaption>Each sequence is replayed twice from the same frames, once with a fixed 1&deg; extrinsic offset and once with the nominal extrinsic, on RELLIS-3D, KITTI-360 and an off-road route, including a next-day re-drive with a frozen monitored set.</figcaption>
+    <figcaption>KITTI-360, RELLIS-3D and off-road drives, each replayed from the same frames with and without an injected camera–LiDAR rotation (a 3&deg; error that appears halfway through a KITTI-360 drive, and 1&deg; errors elsewhere), ending with a next-day drive read through the monitored set chosen the day before. The global map entropy, Seg-Entropy and boundary sets, OCAMO, LTO and Cal or No Cal? run alongside. The sequences are examples where the monitor works well; full statistics and failure cases are in the paper.</figcaption>
   </div>
 </section>
 
 <section id="method">
   <div class="page">
     <h2>Method Overview</h2>
+    <div class="prose">
+      <p class="lead">A first-order projection-Jacobian analysis couples how far a projection moves under a small extrinsic perturbation (geometric sensitivity) with how fast the predicted label changes around it (semantic sensitivity). Label errors concentrate where both are large, which we call Localized Failure Amplification (LFA), and averages over the whole map obscure them. The monitor therefore reads the map rather than the sensor pair, and only at the few voxels where this damage concentrates.</p>
+    </div>
 
-    <figure style="margin-top:0">
-      <div class="plate"><img src="assets/fig2_pipeline.png" alt="Pipeline. Offline: RGB, segmentation and a softmax cache feed Monte Carlo projection lookups; PME ranks voxels, the Top-1% IDs are frozen, and a baseline is fit on an offset-free replay. Online: each frame is segmented, projected and mapped; the gate monitors the map entropy of the frozen voxels, raises a drift alarm, and holds writes of the Top-20% PME voxels until recalibration."></div>
-      <figcaption><b>Map-integrity monitor pipeline.</b> Offline, projection-marginalized predictive entropy (PME) ranks voxels by Monte Carlo projection lookups on one clean commissioning traversal and freezes the Top-1% set together with the baseline of its map entropy. Online, the gate compares the current map entropy of that set with the baseline, and an alarm holds the writes of the protected set (Top-20% PME voxels) until a calibration or synchronization check. The gate estimates no extrinsic and needs no labels or training.</figcaption>
+    <figure>
+      <div class="plate"><img src="assets/fig2_pipeline.png" alt="Pipeline. Offline: RGB, segmentation and a softmax cache feed Monte Carlo projection lookups; PME ranks voxels, the Top-1% IDs are frozen, and a baseline is fit on an offset-free replay. Online: each frame is segmented, projected and mapped; the gate monitors the map entropy of the frozen voxels, raises a drift alarm, and holds updates of the Top-20% PME voxels until a calibration or synchronization check."></div>
+      <figcaption><b>Map-integrity monitor pipeline.</b> Offline, PME ranks voxels by Monte Carlo projection lookups on one clean commissioning traversal and freezes the Top-1% set with the baseline &mu;<sub>h</sub>, &sigma;<sub>h</sub> of its map entropy h<sub>t</sub>. Online, the gate compares h<sub>t</sub> with &mu;<sub>h</sub>, &sigma;<sub>h</sub>, and an alarm holds updates to the protected set (Top-20% PME voxels) until a calibration or synchronization check. The gate estimates no extrinsic and needs no labels or training.</figcaption>
     </figure>
+
+    <div class="steps">
+      <div class="step">
+        <h3><span class="badge">1</span>PME ranking</h3>
+        <span class="when">offline &middot; once per route</span>
+        <p>Perturb the extrinsic N=16 times (&sigma;<sub>MC</sub>=1&deg;, &sigma;<sub>t</sub>=2&nbsp;cm), read each point's cached softmax at its perturbed projections, and take the entropy of the mean, <span class="eq">PME<sub>k</sub> = H(<span class="bar">q</span><sub>k</sub>)</span>. One segmentation pass per image; the Top-1% voxels become the <span class="mag">monitored set</span>.</p>
+      </div>
+      <div class="step">
+        <h3><span class="badge">2</span>Map-entropy gate</h3>
+        <span class="when">online &middot; every repeat</span>
+        <p>Track h<sub>t</sub>, the count-stratified mean map entropy of the monitored set over the last W frames, against a baseline fit on the first 40% of an offset-free commissioning replay. Alarm when <span class="eq">|z<sub>t</sub>| &gt; 3</span> and <span class="eq">|h<sub>t</sub> &minus; &mu;<sub>h</sub>| &gt; 0.01</span>, with no labels and no training.</p>
+      </div>
+      <div class="step">
+        <h3><span class="badge">3</span>Check &amp; hold</h3>
+        <span class="when">on alarm</span>
+        <p>Buffer incoming frames and hold updates to the <span class="org">protected set</span> (Top-20% PME voxels) until a calibration or time-synchronization check, then replay the buffer. A false alarm only delays updates and never damages the map.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -207,78 +294,211 @@
   <div class="page">
     <h2>Results</h2>
 
-    <div class="scroller">
-      <table class="rank">
-        <caption><b>Which voxels a misalignment damages.</b> Backend-independent voxel damage ranking against &sigma;=4&deg; rebuilds; a voxel is positive if it falls in the upper 10% of the relabeling rate. P@1 is the Top-1% precision. All-matched random controls boundary, depth, eccentricity, density and class.</caption>
-        <thead>
-          <tr><th>Dataset</th><th class="name">Score</th><th>Voxel AUROC &uarr;</th><th>AUPRC &uarr;</th><th>Spearman &uarr;</th><th>P@1 &uarr;</th></tr>
-        </thead>
-        <tbody>
-          <tr class="ours"><td class="ds" rowspan="4">RELLIS-3D</td><td class="name">PME (ours)</td><td class="best">0.793</td><td>0.489</td><td>0.526</td><td>0.637</td></tr>
-          <tr><td class="name">JS<sup>proj</sup></td><td>0.791</td><td class="best">0.501</td><td class="best">0.531</td><td class="best">0.775</td></tr>
-          <tr><td class="name">Seg-Entropy</td><td>0.706</td><td>0.391</td><td>0.350</td><td>0.543</td></tr>
-          <tr class="grp-end"><td class="name">All-matched random</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.566</td></tr>
+    <!-- LFA -->
+    <div class="block">
+      <div class="prose">
+        <h3>Damage concentrates in 1% of the map</h3>
+        <p class="lead">Across the &sigma; sweep, the PME Top-1% loses more relative accuracy than the whole map for every &sigma;&nbsp;&ge;&nbsp;1&deg;, dataset and mapping backend.</p>
+      </div>
+      <figure class="tbl">
+        <figcaption class="tcap"><b>Relative mIoU drop (%) of the Top-1% and Global voxels at &sigma;=1&deg;.</b> &Delta;<sub>pp</sub> is the gap in percentage points and &rho; = &Delta;<sub>Top-1%</sub>&thinsp;/&thinsp;&Delta;<sub>Global</sub>. Gray &rho; values are inflated by a small global drop.</figcaption>
+        <div class="scroller">
+        <table>
+          <thead>
+            <tr><th>Dataset</th><th class="name">Backend</th><th>Global</th><th>Top-1%</th><th>&Delta;<sub>pp</sub></th><th>&rho;</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="ds" rowspan="3">RELLIS-3D</td><td class="name">S-CSM</td><td>12.7</td><td>21.3</td><td>8.6</td><td>1.68&times;</td></tr>
+            <tr><td class="name">S-BKI</td><td>11.2</td><td>22.5</td><td>11.3</td><td>2.01&times;</td></tr>
+            <tr class="grp-end"><td class="name">EBS</td><td>10.8</td><td>19.8</td><td>9.0</td><td>1.83&times;</td></tr>
 
-          <tr class="ours"><td class="ds" rowspan="4">KITTI-360</td><td class="name">PME (ours)</td><td class="best">0.755</td><td class="best">0.600</td><td class="best">0.420</td><td class="best">0.810</td></tr>
-          <tr><td class="name">JS<sup>proj</sup></td><td>0.736</td><td>0.556</td><td>0.390</td><td>0.699</td></tr>
-          <tr><td class="name">Seg-Entropy</td><td>0.725</td><td>0.562</td><td>0.372</td><td>0.729</td></tr>
-          <tr class="grp-end"><td class="name">All-matched random</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.717</td></tr>
+            <tr><td class="ds" rowspan="3">KITTI-360</td><td class="name">S-CSM</td><td>16.5</td><td>43.8</td><td>27.3</td><td>2.65&times;</td></tr>
+            <tr><td class="name">S-BKI</td><td>16.9</td><td>31.5</td><td>14.6</td><td>1.86&times;</td></tr>
+            <tr class="grp-end"><td class="name">EBS</td><td>16.4</td><td>40.5</td><td>24.1</td><td>2.47&times;</td></tr>
 
-          <tr class="ours"><td class="ds" rowspan="4">Off-road</td><td class="name">PME (ours)</td><td class="best">0.908</td><td class="best">0.577</td><td>0.566</td><td class="best">0.753</td></tr>
-          <tr><td class="name">JS<sup>proj</sup></td><td>0.879</td><td>0.410</td><td class="best">0.570</td><td>0.401</td></tr>
-          <tr><td class="name">Seg-Entropy</td><td>0.880</td><td>0.524</td><td>0.491</td><td>0.658</td></tr>
-          <tr><td class="name">All-matched random</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.631</td></tr>
-        </tbody>
-      </table>
+            <tr><td class="ds" rowspan="3">Off-road</td><td class="name">S-CSM</td><td>2.2</td><td>15.3</td><td>13.1</td><td class="gray">6.95&times;</td></tr>
+            <tr><td class="name">S-BKI</td><td>2.9</td><td>16.7</td><td>13.8</td><td class="gray">5.76&times;</td></tr>
+            <tr><td class="name">EBS</td><td>2.2</td><td>16.5</td><td>14.3</td><td class="gray">7.50&times;</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </figure>
+      <p class="tnote">The same voxels give a signal without labels: across the Gaussian sweep, the mean map-entropy change of the monitored set exceeds that of the global map by 11.8–30.7&times; on RELLIS-3D, 9.4–29.9&times; on KITTI-360 and 1.6–6.5&times; off-road, against 1.0–1.2&times; for random 1% sets.</p>
     </div>
 
-    <div class="scroller">
-      <table>
-        <caption><b>When the gate alarms, and how much damage the hold avoids.</b> Fixed-offset runs binned by the final-map mIoU loss (%). First alarm is in % of the run; Prevented is the share of new label errors avoided by holding the protected set from the first alarm. The lower block compares calibration monitors on the same RELLIS-3D and KITTI-360 runs.</caption>
-        <thead>
-          <tr><th>mIoU loss (%)</th><th>Clean</th><th>&lt;2</th><th>2&ndash;5</th><th>5&ndash;10</th><th>10&ndash;20</th><th>&gt;20</th></tr>
-        </thead>
-        <tbody>
-          <tr class="sub"><td colspan="7">All runs (78 drifted, 14 offset-free)</td></tr>
-          <tr><td>Runs</td><td>14</td><td>8</td><td>13</td><td>16</td><td>20</td><td>21</td></tr>
-          <tr class="ours"><td class="name">PME gate (ours)</td><td class="best">0/14</td><td>3/8</td><td>9/13</td><td>14/16</td><td>18/20</td><td>20/21</td></tr>
-          <tr><td>First alarm (%)</td><td>&ndash;</td><td>44</td><td>49</td><td>31</td><td>29</td><td>21</td></tr>
-          <tr class="grp-end"><td>Prevented (%)</td><td>&ndash;</td><td>21</td><td>35</td><td>61</td><td>64</td><td>76</td></tr>
+    <!-- Ranking -->
+    <div class="block">
+      <div class="prose">
+        <h3>Which voxels a misalignment damages</h3>
+        <p class="lead">PME ranks voxel vulnerability from one clean pass, before any misalignment, and is the only score that beats an all-matched random set in Top-1% precision on all three datasets.</p>
+      </div>
+      <figure class="tbl">
+        <figcaption class="tcap"><b>Backend-independent voxel damage ranking against &sigma;=4&deg; rebuilds.</b> A voxel is positive if its relabeling rate falls in the upper 10% damage quantile. P@1 is the Top-1% precision. All-matched random controls boundary, depth, eccentricity, density and class.</figcaption>
+        <div class="scroller">
+        <table>
+          <thead>
+            <tr><th>Dataset</th><th class="name">Score</th><th>Voxel AUROC &uarr;</th><th>AUPRC &uarr;</th><th>Spearman &uarr;</th><th>P@1 &uarr;</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td class="ds" rowspan="4">RELLIS-3D</td><td class="name">PME (ours)</td><td class="best">0.793</td><td>0.489</td><td>0.526</td><td>0.637</td></tr>
+            <tr><td class="name">JS<sup>proj</sup></td><td>0.791</td><td class="best">0.501</td><td class="best">0.531</td><td class="best">0.775</td></tr>
+            <tr><td class="name">Seg-Entropy</td><td>0.706</td><td>0.391</td><td>0.350</td><td>0.543</td></tr>
+            <tr class="grp-end"><td class="name">All-matched random</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.566</td></tr>
 
-          <tr class="sub"><td colspan="7">RELLIS-3D + KITTI-360 (same runs)</td></tr>
-          <tr><td>Runs</td><td>9</td><td>0</td><td>6</td><td>7</td><td>7</td><td>20</td></tr>
-          <tr class="ours"><td class="name">PME gate (ours)</td><td class="best">0/9</td><td>&ndash;</td><td>2/6</td><td class="best">5/7</td><td class="best">6/7</td><td class="best">19/20</td></tr>
-          <tr><td>OCAMO, z-gate</td><td>3/9</td><td>&ndash;</td><td>5/6</td><td>2/7</td><td>3/7</td><td>7/20</td></tr>
-          <tr><td>LTO, z-gate</td><td>4/9</td><td>&ndash;</td><td>5/6</td><td>5/7</td><td>4/7</td><td>12/20</td></tr>
-          <tr><td>OCAMO, own rule</td><td>0/9</td><td>&ndash;</td><td>0/6</td><td>0/7</td><td>0/7</td><td>0/20</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="tnote">Clean counts alarms on offset-free replays (false alarms); the other columns count detections. At a 5% tolerance the gate alarms on 52 of the 57 runs that need recalibration (91%).</p>
+            <tr class="ours"><td class="ds" rowspan="4">KITTI-360</td><td class="name">PME (ours)</td><td class="best">0.755</td><td class="best">0.600</td><td class="best">0.420</td><td class="best">0.810</td></tr>
+            <tr><td class="name">JS<sup>proj</sup></td><td>0.736</td><td>0.556</td><td>0.390</td><td>0.699</td></tr>
+            <tr><td class="name">Seg-Entropy</td><td>0.725</td><td>0.562</td><td>0.372</td><td>0.729</td></tr>
+            <tr class="grp-end"><td class="name">All-matched random</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.717</td></tr>
 
-    <div class="scroller">
-      <table class="redrive">
-        <caption><b>Next-day re-drives with a frozen monitored set.</b> Three re-drives of an off-road route that took no part in selection, training or tuning. The monitored set is selected once on the first drive and read on each re-drive through GPS-matched registration. Route is the share (%) of the first route a re-drive covers. False alarms are counted on offset-free checks, for the PME gate and for Map diff, a plain comparison of the current map with the commissioning map. The offset columns mark whether the gate detects a fixed rotation.</caption>
-        <thead>
-          <tr>
-            <th rowspan="2">Drive</th>
-            <th rowspan="2">Route (%)</th>
-            <th class="grp" colspan="2">False alarms &darr;</th>
-            <th class="grp" colspan="5">Detected at offset</th>
-          </tr>
-          <tr>
-            <th class="sep">PME gate</th><th>Map diff</th>
-            <th class="sep">0.5&deg;</th><th>1&deg;</th><th>1.5&deg;</th><th>2&deg;</th><th>3&deg;</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Re-drive A</td><td>74</td><td class="sep best">1/67</td><td>41/67</td><td class="sep miss">&ndash;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td></tr>
-          <tr><td>Re-drive B</td><td>31</td><td class="sep best">0/40</td><td>33/40</td><td class="sep miss">&ndash;</td><td class="miss">&ndash;</td><td class="miss">&ndash;</td><td class="miss">&ndash;</td><td class="ok">&check;</td></tr>
-          <tr><td>Re-drive C</td><td>14</td><td class="sep best">0/16</td><td>16/16</td><td class="sep ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td></tr>
-        </tbody>
-      </table>
+            <tr class="ours"><td class="ds" rowspan="4">Off-road</td><td class="name">PME (ours)</td><td class="best">0.908</td><td class="best">0.577</td><td>0.566</td><td class="best">0.753</td></tr>
+            <tr><td class="name">JS<sup>proj</sup></td><td>0.879</td><td>0.410</td><td class="best">0.570</td><td>0.401</td></tr>
+            <tr><td class="name">Seg-Entropy</td><td>0.880</td><td>0.524</td><td>0.491</td><td>0.658</td></tr>
+            <tr><td class="name">All-matched random</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.631</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </figure>
+      <p class="tnote">PME improves Top-1% precision over the all-matched random baseline on all 14 held-out splits (one-sided Wilcoxon signed-rank p&lt;0.001). Its disagreement component JS<sup>proj</sup> falls below that baseline on KITTI-360 and off-road.</p>
     </div>
-    <p class="tnote">Registration error, lighting and vegetation relabel more voxels across days than the offset itself, so the plain map comparison alarms on most offset-free checks, while the gate stays almost silent and detects offsets from 1&deg; on two of the three drives.</p>
+
+    <!-- Alarms -->
+    <div class="block">
+      <div class="prose">
+        <h3>When the gate alarms, and what calibration monitors miss</h3>
+        <p class="lead">The more a run damages the map, the more often and the earlier the gate alarms, although it reads entropy, not correctness. A calibration monitor's validity index stays valid on maps that have clearly lost accuracy.</p>
+      </div>
+      <figure class="tbl">
+        <figcaption class="tcap"><b>Alarms on the fixed-offset runs in bins of final-map mIoU loss &#8467; (%).</b> First alarm is in % of the run; Prevented is the share of new label errors that holding all map updates from the first alarm avoids (zero for a run without an alarm). Of the 84 fixed-offset runs, 78 have a final damage map (six KITTI-360 runs lack one). The &#8467;<sub>AL</sub> row splits them at the 5% alert limit. The lower block compares calibration monitors on the same RELLIS-3D and KITTI-360 runs.</figcaption>
+        <div class="scroller">
+        <table>
+          <thead>
+            <tr><th>mIoU loss &#8467; (%)</th><th>Clean</th><th>&lt;2</th><th>2&ndash;5</th><th>5&ndash;10</th><th>10&ndash;20</th><th>&gt;20</th></tr>
+          </thead>
+          <tbody>
+            <tr class="sub"><td colspan="7">All runs (78 drifted, 14 offset-free)</td></tr>
+            <tr><td>Runs</td><td>14</td><td>8</td><td>13</td><td>16</td><td>20</td><td>21</td></tr>
+            <tr class="ours"><td class="name">PME gate (ours)</td><td class="best">0/14</td><td>3/8</td><td>9/13</td><td>14/16</td><td>18/20</td><td>20/21</td></tr>
+            <tr class="ours"><td class="name">PME gate, &#8467;<sub>AL</sub>=5%</td><td>&ndash;</td><td class="span" colspan="2">12/21</td><td class="span best" colspan="3">52/57</td></tr>
+            <tr><td>First alarm (%)</td><td>&ndash;</td><td>44</td><td>49</td><td>31</td><td>29</td><td>21</td></tr>
+            <tr class="grp-end"><td>Prevented (%)</td><td>&ndash;</td><td>21</td><td>35</td><td>61</td><td>64</td><td>76</td></tr>
+
+            <tr class="sub"><td colspan="7">RELLIS-3D + KITTI-360 (same runs)</td></tr>
+            <tr><td>Runs</td><td>9</td><td>0</td><td>6</td><td>7</td><td>7</td><td>20</td></tr>
+            <tr class="ours"><td class="name">PME gate (ours)</td><td class="best">0/9</td><td>&ndash;</td><td>2/6</td><td class="best">5/7</td><td class="best">6/7</td><td class="best">19/20</td></tr>
+            <tr><td>OCAMO, z-gate</td><td>3/9</td><td>&ndash;</td><td>5/6</td><td>2/7</td><td>3/7</td><td>7/20</td></tr>
+            <tr><td>LTO, z-gate</td><td>4/9</td><td>&ndash;</td><td>5/6</td><td>5/7</td><td>4/7</td><td>12/20</td></tr>
+            <tr><td>OCAMO, own rule</td><td>0/9</td><td>&ndash;</td><td>0/6</td><td>0/7</td><td>0/7</td><td>0/20</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </figure>
+      <p class="tnote">Clean counts alarms on offset-free replays (false alarms); the other columns count detections. Ten of the 12 alarms below the alert limit are off-road. These are early rather than false alerts: the offset is real, and holding still avoids 21–35% of the new errors. OCAMO's own rule flags no frame: its index stays valid on all 32 RELLIS-3D and KITTI-360 runs at 1&deg;–4&deg; above the alert limit, whereas the PME gate alarms on 29 of them.</p>
+    </div>
+
+    <!-- Monitored set -->
+    <div class="block">
+      <div class="prose">
+        <h3>The gain comes from which voxels the gate watches</h3>
+        <p class="lead">The identical gate watches each set, so the differences isolate the selection. At 1&deg;, Random and Global detect 5 and 4 of the 14 runs, PME 12.</p>
+      </div>
+      <figure class="tbl">
+        <figcaption class="tcap"><b>Detections per monitored set at fixed rotations &theta;.</b> False alarm counts alarms on offset-free replays. mIoU&darr; is the mean relative final-map loss (%); PME, ramp counts alarms under a fast-then-held ramp to &theta;.</figcaption>
+        <div class="scroller">
+        <table class="center">
+          <thead>
+            <tr><th>Dataset</th><th class="name">Set</th><th>False alarm &darr;</th><th>0.5&deg;</th><th>1&deg;</th><th>1.5&deg;</th><th>2&deg;</th><th>3&deg;</th><th>4&deg;</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td class="ds" rowspan="7">RELLIS-3D</td><td class="name">PME (ours)</td><td>0/5</td><td>2/5</td><td>4/5</td><td>4/5</td><td>4/5</td><td>4/5</td><td>5/5</td></tr>
+            <tr><td class="name">Seg-Entropy</td><td>1/5</td><td>2/5</td><td>4/5</td><td>4/5</td><td>5/5</td><td>5/5</td><td>5/5</td></tr>
+            <tr><td class="name">Boundary</td><td>0/5</td><td>1/5</td><td>4/5</td><td>4/5</td><td>4/5</td><td>4/5</td><td>4/5</td></tr>
+            <tr><td class="name">Random</td><td>0/5</td><td>1/5</td><td>1/5</td><td>3/5</td><td>3/5</td><td>3/5</td><td>4/5</td></tr>
+            <tr><td class="name">Global</td><td>0/5</td><td>0/5</td><td>1/5</td><td>3/5</td><td>3/5</td><td>3/5</td><td>3/5</td></tr>
+            <tr class="aux"><td class="name">mIoU&darr; (%)</td><td>0</td><td>5.5</td><td>11.1</td><td>16.8</td><td>22.2</td><td>31.0</td><td>37.2</td></tr>
+            <tr class="aux grp-end"><td class="name">PME, ramp</td><td>&ndash;</td><td>2/5</td><td>2/5</td><td>3/5</td><td>4/5</td><td>4/5</td><td>5/5</td></tr>
+
+            <tr class="ours"><td class="ds" rowspan="7">KITTI-360</td><td class="name">PME (ours)</td><td>0/4</td><td>2/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr>
+            <tr><td class="name">Seg-Entropy</td><td>3/4</td><td>2/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr>
+            <tr><td class="name">Boundary</td><td>3/4</td><td>3/4</td><td>3/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr>
+            <tr><td class="name">Random</td><td>1/4</td><td>2/4</td><td>2/4</td><td>2/4</td><td>2/4</td><td>2/4</td><td>3/4</td></tr>
+            <tr><td class="name">Global</td><td>1/4</td><td>2/4</td><td>1/4</td><td>2/4</td><td>2/4</td><td>2/4</td><td>2/4</td></tr>
+            <tr class="aux"><td class="name">mIoU&darr; (%)</td><td>0</td><td>2.6</td><td>8.4</td><td>14.4</td><td>19.6</td><td>28.2</td><td>34.9</td></tr>
+            <tr class="aux grp-end"><td class="name">PME, ramp</td><td>&ndash;</td><td>1/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td><td>4/4</td></tr>
+
+            <tr class="ours"><td class="ds" rowspan="7">Off-road</td><td class="name">PME (ours)</td><td>0/5</td><td>1/5</td><td>4/5</td><td>5/5</td><td>5/5</td><td>5/5</td><td>5/5</td></tr>
+            <tr><td class="name">Seg-Entropy</td><td>3/5</td><td>2/5</td><td>4/5</td><td>5/5</td><td>5/5</td><td>5/5</td><td>5/5</td></tr>
+            <tr><td class="name">Boundary</td><td>4/5</td><td>3/5</td><td>3/5</td><td>5/5</td><td>5/5</td><td>5/5</td><td>5/5</td></tr>
+            <tr><td class="name">Random</td><td>1/5</td><td>1/5</td><td>2/5</td><td>2/5</td><td>2/5</td><td>2/5</td><td>3/5</td></tr>
+            <tr><td class="name">Global</td><td>2/5</td><td>2/5</td><td>2/5</td><td>2/5</td><td>2/5</td><td>3/5</td><td>3/5</td></tr>
+            <tr class="aux"><td class="name">mIoU&darr; (%)</td><td>0</td><td>0.8</td><td>2.1</td><td>3.8</td><td>5.7</td><td>9.5</td><td>13.5</td></tr>
+            <tr class="aux"><td class="name">PME, ramp</td><td>&ndash;</td><td>1/5</td><td>4/5</td><td>5/5</td><td>5/5</td><td>5/5</td><td>5/5</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </figure>
+      <p class="tnote">Seg-Entropy detects as often as PME but alarms on 1/5, 3/4 and 3/5 offset-free replays, and Boundary on 4/5 off-road ones. The same 1&deg; rotation costs 11.1% mIoU on RELLIS-3D but 2.1% off-road, so no tolerance on the extrinsic is a tolerance on the map.</p>
+    </div>
+
+    <!-- Re-drives -->
+    <div class="block">
+      <div class="prose">
+        <h3>Next-day re-drives with a frozen monitored set</h3>
+        <p class="lead">On three next-day re-drives of an off-road route that took no part in selection, training or tuning, the gate stays almost silent without an offset, while a plain comparison with the commissioning map alarms on most checks.</p>
+      </div>
+      <figure class="tbl">
+        <figcaption class="tcap"><b>Next-day re-drives with the monitored set of the first drive.</b> The monitored set is selected once on the first drive and read on each re-drive through GPS-matched registration; the baseline comes from first-drive scans unused by the selection. Route is the share (%) of the first route a re-drive covers. False alarms are counted on offset-free checks, for the PME gate and for Map diff, a label- and training-free comparison with the commissioning map. The offset columns mark whether the gate detects a fixed rotation.</figcaption>
+        <div class="scroller">
+        <table class="redrive center">
+          <thead>
+            <tr>
+              <th rowspan="2">Drive</th>
+              <th rowspan="2">Route (%)</th>
+              <th class="grp" colspan="2">False alarms &darr;</th>
+              <th class="grp" colspan="5">Detected at offset</th>
+            </tr>
+            <tr>
+              <th class="sep">PME gate</th><th>Map diff</th>
+              <th class="sep">0.5&deg;</th><th>1&deg;</th><th>1.5&deg;</th><th>2&deg;</th><th>3&deg;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Re-drive A</td><td>74</td><td class="sep best">1/67</td><td>41/67</td><td class="sep miss">&ndash;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td></tr>
+            <tr><td>Re-drive B</td><td>31</td><td class="sep best">0/40</td><td>33/40</td><td class="sep miss">&ndash;</td><td class="miss">&ndash;</td><td class="miss">&ndash;</td><td class="miss">&ndash;</td><td class="ok">&check;</td></tr>
+            <tr><td>Re-drive C</td><td>14</td><td class="sep best">0/16</td><td>16/16</td><td class="sep ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td><td class="ok">&check;</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </figure>
+      <p class="tnote">The gate alarms on 1 of 123 offset-free checks and detects offsets from 1&deg; on two of the three drives. Map diff alarms on most offset-free checks (z=4.6–15.7 without an offset), as registration error, lighting and vegetation likely relabel more voxels across days than the offset does.</p>
+    </div>
+
+    <!-- More findings -->
+    <div class="block">
+      <div class="prose">
+        <h3>Beyond a constant extrinsic, and what the alarm buys</h3>
+      </div>
+      <div class="findings">
+        <div class="finding">
+          <h3>Time offsets</h3>
+          <p>A time offset leaves the extrinsic correct, so a constant-extrinsic calibrator absorbs only its mean. Shifting the image–scan pairing by 1–3 frames (0.1&nbsp;s each) loses 9.2–21.5% mIoU on RELLIS-3D, as much as 1&deg;–2&deg;, and the gate alarms in 2/5–3/5 runs. On KITTI-360, 0.1&nbsp;s and 0.3&nbsp;s lose 14.0% and 27.4%, and the gate alarms on 57% and 96% of the checks. Every-frame OCAMO removes none of the time-offset damage.</p>
+        </div>
+        <div class="finding">
+          <h3>A real pairing fault</h3>
+          <p>Pairing images and scans by index instead of by timestamp, an easy pipeline bug, shifts them by 137&nbsp;ms on three of four off-road logs. On two long drives, the monitored set relabels about 9&times; as often as the map, and the gate alarms at 70–78% of the run.</p>
+        </div>
+        <div class="finding">
+          <h3>Holding the protected set</h3>
+          <p>With a check 60&nbsp;s after the alarm, holding the Top-20% PME voxels avoids 60% and 53% of the corruption on RELLIS-3D and KITTI-360, against 20% for random and 46–50% for boundary proximity. After replay, the mIoU drop falls from 16.2% to 6.1% and from 21.6% to 10.9%.</p>
+        </div>
+        <div class="finding">
+          <h3>When to call a calibrator</h3>
+          <p>Periodic calls re-estimate a still-correct extrinsic and cost 3.5–3.9% mIoU on an offset-free KITTI-360 replay, where the gate makes no call. One Calib-Anything call at the alarm, applied after its measured 223&nbsp;s with held and replayed updates, leaves 4.7% loss at both 1&deg; and 2&deg;, against 7.4% and 16.8% for OCAMO every 10&nbsp;s.</p>
+        </div>
+      </div>
+      <div class="prose limits">
+        <p><b style="color:var(--ink)">Limitations.</b> The gate uses map entropy as a proxy for map damage and fails where this proxy is noisy: it misses RELLIS-3D sequence 00002 below 4&deg;, where 84% of the monitored set lies inside paved road. A new route needs re-commissioning, and the baseline only partly transfers across urban routes. Apart from the pairing fault, all faults are injected.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -288,7 +508,7 @@
 
     <figure style="margin-top:0">
       <div class="plate"><img src="assets/fig5_selection.png" alt="Grid of oblique map views on RELLIS-3D, KITTI-360 and off-road data: reference image, clean map, damaged map, and the Top-10% voxels selected by random, semantic-boundary, depth-discontinuity and PME scores."></div>
-      <figcaption><b>Vulnerable-voxel selection on RELLIS-3D, KITTI-360, and off-road maps.</b> The damaged map marks in red the voxels that a 4° extrinsic perturbation relabels. Magenta marks each rule's Top-10% (the monitored set is the Top-1%). Random, semantic-boundary and depth-discontinuity scores select many cells far from the damage, whereas PME concentrates where the damage occurs.</figcaption>
+      <figcaption><b>Selection on RELLIS-3D, KITTI-360 and off-road maps (oblique views).</b> Red marks voxels that one draw from the estimated 4&deg; flip probability relabels. Magenta marks each rule's Top-10% (the monitored set is the Top-1%). Random, semantic-boundary and depth-discontinuity scores select many cells far from the damage, whereas PME concentrates near strong semantic transitions.</figcaption>
     </figure>
   </div>
 </section>
